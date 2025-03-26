@@ -4,6 +4,7 @@
 OmniTools is a rapidly growing project with **around 500 stars** on GitHub and an active community of **about 10 contributors**. Despite being a relatively new project (developed during 2024), it gained significant popularity within a few weeks due to its **free, open-source**, and **self-hosted** nature. The development team actively engages with users through a dedicated **Discord server**, providing quick support and fostering collaboration.
 
 ![image](https://github.com/user-attachments/assets/a09f37f4-f50b-436b-9394-c5afcf2d614b)
+![image](https://github.com/user-attachments/assets/d395ba31-520f-4351-93ad-efd55001cdef)
 
 
 ## How Important is It?
