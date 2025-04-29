@@ -36,10 +36,9 @@ This closes issue #47 and implements a <strong>video rotation</strong> feature b
 
 File | Purpose
 -- | --
-src/pages/tools/video/video-rotate/index.tsx | React component for the Rotate Video tool UI
-src/pages/tools/video/video-rotate/service.ts | Encapsulates rotation logic, angle validation, and conversion
-src/pages/tools/video/video-rotate/meta.ts | Tool metadata (name, path, icon)
-src/pages/tools/video/index.ts | Register the new rotate tool alongside other video tools
+src/pages/tools/video/rotate/index.tsx | React component for the Rotate Video tool UI
+src/pages/tools/video/rotate/meta.ts | Tool metadata (name, path, icon)
+src/pages/tools/video/rotate/service.ts | Encapsulates rotation logic, angle validation, and conversion
 
 
 <hr>
