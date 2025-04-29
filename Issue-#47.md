@@ -58,9 +58,13 @@ src/pages/tools/video/rotate/service.ts | Encapsulates rotation logic, angle val
     VideoRotatePage-&gt;&gt;VideoRotatePage: hide spinner
 </code></pre>
 <hr>
-<h2>🚀 Implementation</h2>
-<h3>1. Define Tool Metadata</h3>
-<pre><code class="language-ts">// src/pages/tools/video/video-rotate/meta.ts
+
+## 🚀 Implementation
+
+### 1. Define Tool Metadata
+
+```typescript
+// src/pages/tools/video/rotate/meta.ts
 import { defineTool } from '@tools/defineTool';
 import { lazy } from 'react';
 
@@ -69,29 +73,33 @@ export const tool = defineTool('video', {
   path: 'rotate',
   icon: 'mdi:rotate-right',
   description:
-    'This online utility lets you rotate videos by 90, 180, or 270 degrees. You can preview the rotated video before processing. Supports common video formats like MP4, WebM, and OGG.',
-  shortDescription: 'Rotate videos by 90, 180, or 270 degrees',
-  keywords: ['rotate', 'video', 'flip', 'edit', 'adjust'],
+    'This online utility lets you rotate videos by 0°, 90°, 180°, or 270°. You can preview the rotated video before downloading. Supports common video formats like MP4, WebM, and OGG.',
+  shortDescription: 'Rotate videos by 0°, 90°, 180°, or 270°',
+  keywords: ['rotate', 'video', 'edit', 'transform'],
   component: lazy(() => import('./index'))
 });
-</code></pre>
-<h3>2. Register the Tool and Create the Page Component</h3>
-<pre><code class="language-diff">// src/pages/tools/video/index.ts
-import { Box } from '@mui/material';
+```
+
+---
+
+### 2. Register the Tool and Create the Page Component
+
+```tsx
+// src/pages/tools/video/rotate/index.tsx
 import React, { useCallback, useState } from 'react';
+import { Box } from '@mui/material';
 import * as Yup from 'yup';
-import ToolFileResult from '@components/result/ToolFileResult';
-import ToolContent from '@components/ToolContent';
-import { ToolComponentProps } from '@tools/defineTool';
-import { GetGroupsType } from '@components/options/ToolOptions';
 import { debounce } from 'lodash';
+import ToolContent from '@components/ToolContent';
 import ToolVideoInput from '@components/input/ToolVideoInput';
+import ToolFileResult from '@components/result/ToolFileResult';
+import SimpleRadio from '@components/options/SimpleRadio';
 import { rotateVideo } from './service';
 import { RotationAngle } from '../../pdf/rotate-pdf/types';
-import SimpleRadio from '@components/options/SimpleRadio';
+import { GetGroupsType, ToolComponentProps } from '@tools/defineTool';
 
 export const initialValues = {
-  rotation: 90
+  rotation: 90 as RotationAngle
 };
 
 export const validationSchema = Yup.object({
@@ -101,50 +109,52 @@ export const validationSchema = Yup.object({
 });
 
 const angleOptions: { value: RotationAngle; label: string }[] = [
-  { value: 90, label: '90° Clockwise' },
+  { value: 0,   label: '0° (No rotation)' },
+  { value: 90,  label: '90° Clockwise' },
   { value: 180, label: '180° (Upside down)' },
   { value: 270, label: '270° (90° Counter-clockwise)' }
 ];
+
 export default function RotateVideo({ title }: ToolComponentProps) {
   const [input, setInput] = useState<File | null>(null);
   const [result, setResult] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const compute = async (
-    optionsValues: typeof initialValues,
-    input: File | null
+    values: typeof initialValues,
+    file: File | null
   ) => {
-    if (!input) return;
+    if (!file) return;
+    setError(null);
     setLoading(true);
-
     try {
-      const rotatedFile = await rotateVideo(input, optionsValues.rotation);
-      setResult(rotatedFile);
-    } catch (error) {
-      console.error('Error rotating video:', error);
+      const rotated = await rotateVideo(file, values.rotation);
+      setResult(rotated);
+    } catch (err: any) {
+      console.error('Error rotating video:', err);
+      setError(err.message || 'Video rotation failed');
     } finally {
       setLoading(false);
     }
   };
 
-  const debouncedCompute = useCallback(debounce(compute, 1000), []);
+  const debouncedCompute = useCallback(debounce(compute, 500), []);
 
   const getGroups: GetGroupsType<typeof initialValues> = ({
     values,
     updateField
   }) => [
     {
-      title: 'Rotation',
+      title: 'Rotation Angle',
       component: (
-        <Box>
-          {angleOptions.map((angleOption) => (
+        <Box display="flex" flexDirection="column" gap={1}>
+          {angleOptions.map((opt) => (
             <SimpleRadio
-              key={angleOption.value}
-              title={angleOption.label}
-              checked={values.rotation === angleOption.value}
-              onClick={() => {
-                updateField('rotation', angleOption.value);
-              }}
+              key={opt.value}
+              title={opt.label}
+              checked={values.rotation === opt.value}
+              onClick={() => updateField('rotation', opt.value)}
             />
           ))}
         </Box>
@@ -160,82 +170,92 @@ export default function RotateVideo({ title }: ToolComponentProps) {
         <ToolVideoInput
           value={input}
           onChange={setInput}
-          title={'Input Video'}
+          title="Upload Video"
         />
       }
       resultComponent={
         loading ? (
           <ToolFileResult
-            title={'Rotating Video'}
-            value={null}
-            loading={true}
-            extension={''}
+            title="Processing..."
+            loading
+            extension=""
           />
+        ) : error ? (
+          <Box color="error.main">{error}</Box>
         ) : (
           <ToolFileResult
-            title={'Rotated Video'}
+            title="Rotated Video"
             value={result}
-            extension={'mp4'}
+            extension="mp4"
           />
         )
       }
       initialValues={initialValues}
+      validationSchema={validationSchema}
       getGroups={getGroups}
       compute={debouncedCompute}
       setInput={setInput}
-      validationSchema={validationSchema}
     />
   );
 }
-</code></pre>
+```
 
-<h3>4. Implement Rotation Logic &amp; Validation</h3>
-<pre><code class="language-ts">// src/pages/tools/video/video-rotate/service.ts
-import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { fetchFile } from '@ffmpeg/util';
+---
 
-const ffmpeg = new FFmpeg();
+### 3. Implement Rotation Logic & Validation
+
+```typescript
+// src/pages/tools/video/rotate/service.ts
+import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
+
+const ffmpeg = createFFmpeg({ log: true });
+
+const VALID_ANGLES = [0, 90, 180, 270] as const;
+type RotationAngle = typeof VALID_ANGLES[number];
+
+const ROTATE_FILTERS: Record<RotationAngle, string> = {
+  0:   '',
+  90:  'transpose=1',
+  180: 'transpose=2,transpose=2',
+  270: 'transpose=2'
+};
 
 export async function rotateVideo(
-  input: File,
+  inputFile: File,
   rotation: number
 ): Promise<File> {
-  if (!ffmpeg.loaded) {
-    await ffmpeg.load({
-      wasmURL:
-        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.9/dist/esm/ffmpeg-core.wasm'
-    });
+  if (!VALID_ANGLES.includes(rotation as RotationAngle)) {
+    throw new Error(`Invalid rotation angle: ${rotation}`);
   }
 
-  const inputName = 'input.mp4';
-  const outputName = 'output.mp4';
-  await ffmpeg.writeFile(inputName, await fetchFile(input));
-
-  const rotateMap: Record<number, string> = {
-    90: 'transpose=1',
-    180: 'transpose=2,transpose=2',
-    270: 'transpose=2',
-    0: ''
-  };
-  const rotateFilter = rotateMap[rotation];
-
-  const args = ['-i', inputName];
-  if (rotateFilter) {
-    args.push('-vf', rotateFilter);
+  if (!ffmpeg.isLoaded()) {
+    await ffmpeg.load();
   }
 
-  args.push('-c:v', 'libx264', '-preset', 'ultrafast', outputName);
+  const inName = 'input.mp4';
+  const outName = 'output.mp4';
 
-  await ffmpeg.exec(args);
+  ffmpeg.FS('writeFile', inName, await fetchFile(inputFile));
 
-  const rotatedData = await ffmpeg.readFile(outputName);
+  const args = ['-i', inName];
+  const filter = ROTATE_FILTERS[rotation as RotationAngle];
+  if (filter) {
+    args.push('-vf', filter);
+  }
+  args.push('-c:v', 'libx264', '-preset', 'ultrafast', outName);
+
+  await ffmpeg.run(...args);
+
+  const data = ffmpeg.FS('readFile', outName);
+  const blob = new Blob([data.buffer], { type: 'video/mp4' });
   return new File(
-    [new Blob([rotatedData], { type: 'video/mp4' })],
-    `${input.name.replace(/\.[^/.]+$/, '')}_rotated.mp4`,
+    [blob],
+    `${inputFile.name.replace(/\.[^/.]+$/, '')}_rotated.mp4`,
     { type: 'video/mp4' }
   );
 }
-</code></pre>
+```
+
 <hr>
 <p>With these changes, users can seamlessly rotate their videos by selecting one of the four permitted angles, see a spinner while processing, and receive clear feedback if something goes wrong—fulfilling all requirements of issue #47.</p></body></html><!--EndFragment-->
 </body>
