@@ -387,6 +387,16 @@ const escapeXml = (str: string): string => {
 };
 ```
 
+As can be seen in the example below, the implemented feature is working as expected. The JSON input is converted into XML format, and the indentation and meta tag options are applied correctly.
+
+
+<p align="center">
+    <img src="image-1.png" alt="JSON to XML Tool Example" width="900"/>
+</p>
+
+**Note**: a library such as `xml2js` could be used to simplify the conversion process. However, we decided to implement the conversion manually to have more control over the output format and options. Also, since this project has many different tools, having dependencies for each tool could lead to a bloated project.
+
+
 ## 🚀 Submission 
 
 After implementing the feature, a Pull Request (PR) was created to merge the changes into the main branch. The PR includes a description of the changes made, the files modified, and any additional information needed for the review process.
