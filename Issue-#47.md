@@ -75,7 +75,7 @@ export const tool = defineTool('video', {
   component: lazy(() => import('./index'))
 });
 </code></pre>
-<h3>2. Register the Tool</h3>
+<h3>2. Register the Tool and Create the Page Component</h3>
 <pre><code class="language-diff">// src/pages/tools/video/index.ts
 import { Box } from '@mui/material';
 import React, { useCallback, useState } from 'react';
@@ -188,80 +188,7 @@ export default function RotateVideo({ title }: ToolComponentProps) {
   );
 }
 </code></pre>
-<h3>3. Create the Page Component</h3>
-<pre><code class="language-tsx">// src/pages/tools/video/video-rotate/index.tsx
-import { useState } from 'react';
-import ToolContent from '@components/ToolContent';
-import ToolFileInput from '@components/input/ToolFileInput';
-import ToolButton from '@components/ToolButton';
-import ToolSpinner from '@components/ToolSpinner';
-import ToolAlert from '@components/ToolAlert';
-import { rotateVideoFile } from './service';
-import { ToolComponentProps } from '@tools/defineTool';
 
-const validAngles = [0, 90, 180, 270];
-
-export default function VideoRotate({ title }: ToolComponentProps) {
-  const [file, setFile] = useState&lt;File | null&gt;(null);
-  const [angle, setAngle] = useState&lt;number&gt;(0);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState&lt;string | null&gt;(null);
-  const [outputUrl, setOutputUrl] = useState&lt;string&gt;('');
-
-  const handleRotate = async () =&gt; {
-    setError(null);
-    if (!validAngles.includes(angle)) {
-      setError(`Invalid angle: ${angle}. Choose 0, 90, 180, or 270.`);
-      return;
-    }
-    if (!file) {
-      setError('Please upload a video file first.');
-      return;
-    }
-    try {
-      setLoading(true);
-      const rotatedBlob = await rotateVideoFile(file, angle);
-      setOutputUrl(URL.createObjectURL(rotatedBlob));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Rotation failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    &lt;ToolContent title={title}&gt;
-      &lt;ToolFileInput
-        title="Select Video"
-        accept="video/*"
-        onChange={(f) =&gt; setFile(f)}
-      /&gt;
-      &lt;div style={{ margin: '1rem 0' }}&gt;
-        &lt;label&gt;Rotation Angle:&lt;/label&gt;
-        &lt;select
-          value={angle}
-          onChange={(e) =&gt; setAngle(Number(e.target.value))}
-        &gt;
-          {validAngles.map((a) =&gt; (
-            &lt;option key={a} value={a}&gt;{a}°&lt;/option&gt;
-          ))}
-        &lt;/select&gt;
-      &lt;/div&gt;
-      &lt;ToolButton onClick={handleRotate} disabled={loading}&gt;
-        Rotate Video
-      &lt;/ToolButton&gt;
-      {loading &amp;&amp; &lt;ToolSpinner /&gt;}
-      {error   &amp;&amp; &lt;ToolAlert severity="error"&gt;{error}&lt;/ToolAlert&gt;}
-      {outputUrl &amp;&amp; (
-        &lt;&gt;
-          &lt;video src={outputUrl} controls style={{ width: '100%', marginTop: '1rem' }}/&gt;
-          &lt;a href={outputUrl} download="rotated-video.mp4"&gt;Download Rotated Video&lt;/a&gt;
-        &lt;/&gt;
-      )}
-    &lt;/ToolContent&gt;
-  );
-}
-</code></pre>
 <h3>4. Implement Rotation Logic &amp; Validation</h3>
 <pre><code class="language-ts">// src/pages/tools/video/video-rotate/service.ts
 import { FFmpeg } from '@ffmpeg/ffmpeg';
