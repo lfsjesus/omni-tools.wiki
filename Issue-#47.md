@@ -257,7 +257,7 @@ export async function rotateVideo(
 ```
 
 <hr>
-## 🚀 Submission 
+<h2> 🚀 Submission </h2>
 
 After implementing the feature, a Pull Request (PR) was created to merge the changes into the main branch. The PR includes a description of the changes made, the files modified, and any additional information needed for the review process.
 
