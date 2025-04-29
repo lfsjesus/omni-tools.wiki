@@ -257,6 +257,10 @@ export async function rotateVideo(
 ```
 
 <hr>
-<p>With these changes, users can seamlessly rotate their videos by selecting one of the four permitted angles, see a spinner while processing, and receive clear feedback if something goes wrong—fulfilling all requirements of issue #47.</p></body></html><!--EndFragment-->
+## 🚀 Submission 
+
+After implementing the feature, a Pull Request (PR) was created to merge the changes into the main branch. The PR includes a description of the changes made, the files modified, and any additional information needed for the review process.
+
+It can be found at: [PR #58](https://github.com/iib0011/omni-tools/pull/58). It was successfully merged into the main branch after passing the review process and all tests.
 </body>
 </html>
