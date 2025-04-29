@@ -264,51 +264,49 @@ export default function VideoRotate({ title }: ToolComponentProps) {
 </code></pre>
 <h3>4. Implement Rotation Logic &amp; Validation</h3>
 <pre><code class="language-ts">// src/pages/tools/video/video-rotate/service.ts
+import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { fetchFile } from '@ffmpeg/util';
 
-const allowedAngles = new Set([0, 90, 180, 270]);
+const ffmpeg = new FFmpeg();
 
-/**
- * Rotates a video file by the given angle.
- * @throws Error if angle is invalid or processing fails.
- */
-export async function rotateVideoFile(
-  file: File,
-  angle: number
-): Promise&lt;Blob&gt; {
-  if (!allowedAngles.has(angle)) {
-    throw new Error(`Unsupported rotation angle: ${angle}`);
+export async function rotateVideo(
+  input: File,
+  rotation: number
+): Promise<File> {
+  if (!ffmpeg.loaded) {
+    await ffmpeg.load({
+      wasmURL:
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.9/dist/esm/ffmpeg-core.wasm'
+    });
   }
 
-  // Load video into an offscreen &lt;video&gt; element
-  const video = document.createElement('video');
-  video.src = URL.createObjectURL(file);
-  await video.play().catch(() =&gt; {}); // ensure metadata loaded
+  const inputName = 'input.mp4';
+  const outputName = 'output.mp4';
+  await ffmpeg.writeFile(inputName, await fetchFile(input));
 
-  const { videoWidth: w, videoHeight: h } = video;
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d')!;
-  
-  // adjust canvas size for 90° or 270°
-  if (angle === 90 || angle === 270) {
-    canvas.width = h;
-    canvas.height = w;
-  } else {
-    canvas.width = w;
-    canvas.height = h;
+  const rotateMap: Record<number, string> = {
+    90: 'transpose=1',
+    180: 'transpose=2,transpose=2',
+    270: 'transpose=2',
+    0: ''
+  };
+  const rotateFilter = rotateMap[rotation];
+
+  const args = ['-i', inputName];
+  if (rotateFilter) {
+    args.push('-vf', rotateFilter);
   }
 
-  // perform rotation
-  ctx.translate(canvas.width / 2, canvas.height / 2);
-  ctx.rotate((angle * Math.PI) / 180);
-  ctx.drawImage(video, -w / 2, -h / 2);
+  args.push('-c:v', 'libx264', '-preset', 'ultrafast', outputName);
 
-  // convert to Blob
-  return new Promise&lt;Blob&gt;((resolve, reject) =&gt; {
-    canvas.toBlob((blob) =&gt; {
-      if (blob) resolve(blob);
-      else      reject(new Error('Canvas export failed.'));
-    }, 'video/mp4');
-  });
+  await ffmpeg.exec(args);
+
+  const rotatedData = await ffmpeg.readFile(outputName);
+  return new File(
+    [new Blob([rotatedData], { type: 'video/mp4' })],
+    `${input.name.replace(/\.[^/.]+$/, '')}_rotated.mp4`,
+    { type: 'video/mp4' }
+  );
 }
 </code></pre>
 <hr>
