@@ -59,7 +59,7 @@ src/pages/tools/video/rotate/service.ts | Encapsulates rotation logic, angle val
 </code></pre>
 <hr>
 
-## 🚀 Implementation
+## 🛠️ Implementation
 
 ### 1. Define Tool Metadata
 
@@ -261,6 +261,6 @@ export async function rotateVideo(
 
 After implementing the feature, a Pull Request (PR) was created to merge the changes into the main branch. The PR includes a description of the changes made, the files modified, and any additional information needed for the review process.
 
-It can be found at: [PR #58](https://github.com/iib0011/omni-tools/pull/58). It was successfully merged into the main branch after passing the review process and all tests.
+It can be found at: [PR #73](https://github.com/iib0011/omni-tools/pull/73). It was successfully merged into the main branch after passing the review process and all tests.
 </body>
 </html>
