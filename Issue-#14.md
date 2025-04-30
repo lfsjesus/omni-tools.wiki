@@ -72,4 +72,87 @@ Considering the existing structure of the project, the following file will be mo
 |------|---------|
 | `src/pages/tools/video/gif/change-speed/index.tsx` | Page component for handling input/output and speed-up gif |
 
-## 📐 Design of the fix
+## 📐 Design of the Fix
+
+### Problem Analysis
+The core issue stemmed from **two distinct artifacts** in the GIF speed-up process:
+1. **Black borders**: Caused by incorrect frame scaling/padding in the original implementation
+2. **Yellow borders**: Emerged after switching to FFmpeg due to:
+   - Improper transparency handling during palette regeneration
+   - Color space mismatches during re-encoding
+
+### Solution Concept
+We designed a **two-stage processing pipeline** to address both artifacts while maintaining speed-up functionality:
+
+#### 1. Frame Processing Stage
+- **Dynamic Timing Adjustment**  
+  Use FFmpeg's `setpts` to modify playback speed *without altering individual frames*
+- **Parallel Stream Splitting**  
+  Split the sped-up frames into two processing paths:
+  - **Color Analysis Path**: Generates an optimized palette
+  - **Frame Preservation Path**: Keeps raw frame data intact
+
+#### 2. Palette Reconciliation Stage
+- **Smart Palette Regeneration**  
+  Create a unified color map (including transparency) from *all frames* using `palettegen`
+- **Lossless Recomposition**  
+  Reapply the new palette to the original frames via `paletteuse`, ensuring:
+  - No color distortion
+  - Preserved transparency
+  - No artificial borders
+
+![FFmpeg Filtergraph Concept](https://trac.ffmpeg.org/attachment/wiki/FilteringGuide/ffmpeg-filtergraph-simple.png)  
+*Conceptual filtergraph for parallel processing (Adapted from FFmpeg docs)*
+
+### Key Design Goals
+- **Artifact Elimination**  
+  Target 100% border-free outputs for transparent GIFs
+- **Backward Compatibility**  
+  Maintain support for existing speed multipliers (2x, 4x, etc.)
+- **Quality Preservation**  
+  No perceptible loss in animation smoothness or color fidelity
+
+### Validation Strategy
+- **Visual Inspection**  
+  Verify absence of borders under different transparency scenarios
+- **Metadata Checks**  
+  Confirm preserved alpha channels via FFmpeg's `ffprobe`
+- **Performance Benchmarking**  
+  Compare processing time/file size against legacy implementation
+
+## 🛠️ Implementation
+
+### Core Fix: FFmpeg Filtergraph Optimization
+The solution focused on replacing the basic `setpts` filter with an advanced `filter_complex` pipeline to handle both speed adjustment and palette preservation simultaneously.
+
+#### Original Problematic Implementation
+```typescript
+await ffmpeg.exec([
+  '-i',
+  'input.gif',
+  '-filter:v',
+  `setpts=${1 / newSpeed}*PTS`, // Basic speed adjustment only
+  '-f',
+  'gif',
+  'output.gif'
+]);
+```
+
+#### Improved Implementation
+```typescript
+await ffmpeg.exec([
+  '-i',
+  'input.gif',
+  '-filter_complex',
+  `[0:v]setpts=${1 / newSpeed}*PTS,split[a][b];[a]palettegen[p];[b][p]paletteuse`,
+  '-f',
+  'gif',
+  'output.gif'
+]);
+```
+
+### Filtergraph Breakdown:
+
+The complex filter addresses three critical aspects:
+
+#### 1. Frame Timing Adjustment (`setpts`)
