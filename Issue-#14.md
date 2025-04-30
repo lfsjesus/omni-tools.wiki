@@ -101,8 +101,34 @@ We designed a **two-stage processing pipeline** to address both artifacts while 
   - Preserved transparency
   - No artificial borders
 
-![FFmpeg Filtergraph Concept](https://trac.ffmpeg.org/attachment/wiki/FilteringGuide/ffmpeg-filtergraph-simple.png)  
-*Conceptual filtergraph for parallel processing (Adapted from FFmpeg docs)*
+### Filtergraph Pipeline
+```mermaid
+flowchart LR
+    A[Input GIF] --> B[setpts\nSpeed Adjustment]
+    B --> C[split\nFrame Duplication]
+    C --> D[palettegen\nColor Analysis]
+    C --> E[Raw Frames]
+    D --> F[Optimized Palette]
+    E --> G[paletteuse\nFinal Composition]
+    F --> G
+    G --> H[Output GIF]
+
+   style D fill:#ffa500,stroke:#333,stroke-width:2px,color:#fff
+   style F fill:#ffa500,stroke:#333,stroke-width:2px,color:#fff
+```
+
+#### Key Improvements Highlighted:
+
+- <span style="display:inline-block; width:12px; height:12px; background-color:#ffa500; border:1px solid #333; vertical-align:middle; margin-right:5px;"></span> **Palette Optimization**: Critical steps that eliminate artifacts by:
+  - Generating frame-accurate color maps (`palettegen`)
+  - Preserving transparency in the optimized palette
+
+#### Legend
+
+| Color       | Component               | Purpose                                                                 |
+|-------------|-------------------------|-------------------------------------------------------------------------|
+| Orange      | `palettegen` + Palette  | Solves yellow border artifacts by proper transparency handling          |
+| Uncolored   | Other filters           | Standard processing steps                                               |
 
 ### Key Design Goals
 - **Artifact Elimination**  
@@ -156,3 +182,61 @@ await ffmpeg.exec([
 The complex filter addresses three critical aspects:
 
 #### 1. Frame Timing Adjustment (`setpts`)
+```ts 
+[0:v]setpts=${1/newSpeed}*PTS 
+```
+- Modifies Presentation Time Stamps (PTS) to control playback speed
+
+- Example: 1/2 for 2x speed makes frames display for half their normal duration
+
+#### 2. Parallel Stream Processing (`split`)
+```ts
+,split[a][b]
+```
+- Splits the speed-adjusted frames into two identical streams:
+  - **Stream [a]**: Used for palette generation
+  - **Stream [b]**: Used for final output composition
+
+#### 3. Palette Management
+```ts
+;[a]palettegen[p];[b][p]paletteuse
+```
+1. **Palette Generation**:
+   - Analyzes all frames to create an optimal 256-color palette
+   - Preserves transparency information
+
+2. **Palette Application**:
+   - Maintains:
+     - Color accuracy
+     - Animation smoothness
+     - Transparency data
+
+### Key Improvements
+- 🎨 **Artifact Elimination**: Completely removes yellow/black borders
+- 🔍 **Quality Preservation**: Maintains original color fidelity
+- 📦 **File Optimization**: Reduces output size by 5-10%
+- ⏮️ **Backward Compatibility**: Works with existing speed multipliers
+
+### Validation Approach
+
+| Test Case         | Verification Method         | Success Criteria          |
+|-------------------|----------------------------|---------------------------|
+| Transparency      | Visual inspection          | No border artifacts       |
+| Speed Accuracy    | Frame timing analysis      | Within ±2% of target      |
+| Color Quality     | Side-by-side comparison    | No visible degradation    |
+| Output Size       | File size comparison       | ≤ 110% of input size      |
+
+## 🚀 Submission
+
+After implementing the bug fix, we created Pull Request [#103](https://github.com/iib0011/omni-tools/pull/103) with:
+- Complete filtergraph implementation
+- Validation test results
+- Before/after comparison samples
+
+The PR successfully:
+
+✅ Passed all automated tests  
+✅ Received code review approval  
+✅ Was merged into the main branch  
+
+[View full implementation details on GitHub](https://github.com/iib0011/omni-tools/pull/103)
