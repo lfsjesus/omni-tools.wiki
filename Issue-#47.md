@@ -262,6 +262,9 @@ export async function rotateVideo(
   );
 }
 ```
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/a8bd5fd2-6cb1-40c5-84a5-dfdba5d37068" alt="UI" width="900"/>
+</p>
 
 <hr>
 <h2> 🚀 Submission </h2>
