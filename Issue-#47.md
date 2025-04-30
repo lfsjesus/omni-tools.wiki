@@ -43,20 +43,20 @@ src/pages/tools/video/rotate/service.ts | Encapsulates rotation logic, angle val
 
 <hr>
 <h2>📐 Design of the Fix</h2>
-<pre><code class="language-mermaid">sequenceDiagram
-    participant User
-    participant VideoRotatePage
-    participant RotateService
-    User-&gt;&gt;VideoRotatePage: Select angle &amp; upload video
-    VideoRotatePage-&gt;&gt;RotateService: validateAngle(angle)
-    RotateService--&gt;&gt;VideoRotatePage: error (if invalid)
-    VideoRotatePage-&gt;&gt;VideoRotatePage: show error message
-    VideoRotatePage-&gt;&gt;RotateService: rotateVideo(file, angle)
-    VideoRotatePage-&gt;&gt;VideoRotatePage: show spinner
-    RotateService--&gt;&gt;VideoRotatePage: rotated Blob URL
-    VideoRotatePage-&gt;&gt;User: display preview + download link
-    VideoRotatePage-&gt;&gt;VideoRotatePage: hide spinner
-</code></pre>
+Before beginning development, we created a sequence diagram to visualize the intended behavior of the video rotation feature. This helped us align on responsibilities across components and clarify how different parts of the system interact.
+
+The diagram outlines the interaction between **four main participants**: the User, the RotateVideoPage (interface where users upload and configure video rotation), the RotateService (responsible for validating input and coordinating logic), and FFmpeg (the backend tool used for actual video processing).
+
+The process begins when the user uploads a video and selects a rotation angle. This request is passed to the service layer, where the angle is validated. Depending on whether the angle is valid, the system follows one of two paths:
+
+* If the angle is valid, the video is passed to FFmpeg for processing, and the rotated result is returned to the user.
+
+* If the angle is invalid, the system returns an error message, preventing further processing.
+
+This design approach allowed us to clearly define responsibilities, streamline user feedback, and ensure that only valid inputs reach the processing engine.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c0e9390d-9e12-4a2b-a73a-cba4ce9a38cf" alt="Sequence Diagram" width="900"/>
+</p>
 <hr>
 
 ## 🛠️ Implementation
