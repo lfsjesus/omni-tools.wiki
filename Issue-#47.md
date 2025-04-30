@@ -69,7 +69,7 @@ This design approach allowed us to clearly define responsibilities, streamline u
 ## 🛠️ Implementation
 
 ### 1. Define Tool Metadata
-
+This code defines the metadata for the "Rotate Video" tool, registering it within the platform under the "video" category. It specifies the tool’s name, URL path (`rotate`), icon, full and short descriptions, and relevant keywords for discoverability. The main component for the tool is loaded lazily using React’s `lazy` function to optimize performance. This setup ensures the tool is properly integrated into the system and ready to be rendered when accessed.
 ```typescript
 // src/pages/tools/video/rotate/meta.ts
 import { defineTool } from '@tools/defineTool';
@@ -90,7 +90,7 @@ export const tool = defineTool('video', {
 ---
 
 ### 2. Register the Tool and Create the Page Component
-
+This file contains the main implementation of the Rotate Video tool. It uses React and integrates form handling with validation (via Yup) to let users upload a video, select a rotation angle (0°, 90°, 180°, or 270°), and receive a rotated result. The selected angle is validated, and the video is processed using the `rotateVideo` service function. The UI dynamically reflects the processing state, displaying a loading indicator, the final result, or any error messages. The tool leverages reusable components like `ToolVideoInput`, `ToolFileResult`, and `SimpleRadio` to maintain a consistent and modular interface.
 ```tsx
 // src/pages/tools/video/rotate/index.tsx
 import React, { useCallback, useState } from 'react';
@@ -210,7 +210,7 @@ export default function RotateVideo({ title }: ToolComponentProps) {
 ---
 
 ### 3. Implement Rotation Logic & Validation
-
+This module handles the core video processing logic for the Rotate Video tool using FFmpeg compiled to WebAssembly. It defines the supported rotation angles (0°, 90°, 180°, 270°) and maps each to the appropriate FFmpeg video filter. The `rotateVideo` function first validates the angle, loads FFmpeg if necessary, writes the input video to the virtual file system, applies the rotation using FFmpeg's command-line interface, and then retrieves the processed video. The result is returned as a new downloadable `.mp4` file with the rotation applied. This encapsulated logic enables client-side video transformation without relying on a backend server.
 ```typescript
 // src/pages/tools/video/rotate/service.ts
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
