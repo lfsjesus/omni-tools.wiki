@@ -31,6 +31,13 @@ This closes issue #47 and implements a <strong>video rotation</strong> feature b
 </ul>
 </li>
 </ul>
+This feature/issue can be translated into a user story as follows:
+
+```
+As a user,
+I want to upload a video and choose a rotation angle (e.g., 90°, 180°, 270°),
+So that the video is correctly rotated and returned to me in the desired orientation.
+```
 <hr>
 <h2>📂 Source Code Files</h2>
 
