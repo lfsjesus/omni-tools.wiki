@@ -262,6 +262,7 @@ export async function rotateVideo(
   );
 }
 ```
+As can be seen in the example below, the implemented video rotation feature is working as expected. When a user uploads a video and selects a valid rotation angle, the system successfully processes the request, applies the desired transformation using FFmpeg, and returns the correctly rotated video. In cases where an invalid angle is provided, the system detects it early and returns a clear error message without attempting to process the video. This confirms that both validation and rotation logic are functioning correctly.
 <p align="center">
   <img src="https://github.com/user-attachments/assets/a8bd5fd2-6cb1-40c5-84a5-dfdba5d37068" alt="UI" width="900"/>
 </p>
