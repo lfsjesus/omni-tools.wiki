@@ -43,9 +43,9 @@ So that the video is correctly rotated and returned to me in the desired orienta
 
 File | Purpose
 -- | --
-src/pages/tools/video/rotate/index.tsx | React component for the Rotate Video tool UI
-src/pages/tools/video/rotate/meta.ts | Tool metadata (name, path, icon)
-src/pages/tools/video/rotate/service.ts | Encapsulates rotation logic, angle validation, and conversion
+`src/pages/tools/video/rotate/index.tsx` | React component for the Rotate Video tool UI
+`src/pages/tools/video/rotate/meta.ts` | Tool metadata (name, path, icon)
+`src/pages/tools/video/rotate/service.ts` | Encapsulates rotation logic, angle validation, and conversion
 
 
 <hr>
