@@ -1,4 +1,11 @@
+
 # OmniTools: Project Overview
+## Team Members
+| Name     | Number  | Effort  |
+|----------|---------|-------|
+| Luís Jesus | up202108683 | 33% |
+| Miguel Pedrosa | up202108809| 33% |
+| Pedro Landolt | up202103337| 33% |
 
 ## How Alive is the Project?
 OmniTools is a rapidly growing project with **around 1000 stars** on GitHub and an active community of **about 10 contributors**. Despite being a relatively new project (developed during 2024), it gained significant popularity within a few weeks due to its **free, open-source**, and **self-hosted** nature. The development team actively engages with users through a dedicated **Discord server**, providing quick support and fostering collaboration.
